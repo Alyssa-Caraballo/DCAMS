@@ -1,143 +1,195 @@
 package com.dcams.logic;
 
 import com.dcams.model.AttractionRecord;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * AttractionManager handles in-memory list collections, CRUD operations,
- * batch file text reading, and custom zone throughput calculations
+ * AttractionManager handles all backend database operations for the DCAMS,
+ * executing SQL queries directly against the SQLite database tables.
  */
 public class AttractionManager {
-    // Java Collection managing in-memory attraction objects
-    private List<AttractionRecord> attractionList;
 
-    /**
-     * second menu for park zones, users won't have to type in the zones themselves which eliminates typos
-     */
+    // Valid park location zones
     public static final String[] VALID_ZONES = {
             "Magic Kingdom - Tomorrowland",
-            "Magic Kingdom - Frontierland",
             "Magic Kingdom - Fantasyland",
             "Magic Kingdom - Adventureland",
-            "Magic Kingdom - Liberty Square",
-            "Disney's Hollywood Studios - Galaxy's Edge",
-            "Disney's Hollywood Studios - Toy Story Land",
-            "Disney's Hollywood Studios - Sunset Boulevard",
-            "Disney's Animal Kingdom - Pandora",
-            "Disney's Animal Kingdom - Asia",
-            "Disney's Animal Kingdom - Africa",
-            "Disney's Animal Kingdom - DinoLand U.S.A."
+            "Magic Kingdom - Frontierland",
+            "EPCOT - World Showcase",
+            "EPCOT - World Discovery",
+            "EPCOT - World Nature",
+            "EPCOT - World Celebration",
+            "Hollywood Studios - Galaxy's Edge",
+            "Hollywood Studios - Toy Story Land",
+            "Hollywood Studios - Sunset Boulevard",
+            "Animal Kingdom - Pandora",
+            "Animal Kingdom - Asia"
     };
 
     /**
-     * Initializes AttractionManager and its ArrayList collection
-     */
-    public AttractionManager() {
-        this.attractionList = new ArrayList<>();
-    }
-
-    /**
-     * returns active collection list
+     * Connects to the database and retrieves all attraction records.
      */
     public List<AttractionRecord> getAttractionList() {
-        return attractionList;
-    }
+        List<AttractionRecord> list = new ArrayList<>();
+        String query = "SELECT attraction_id, name, park_location, min_height, daily_capacity, is_active FROM attractions";
 
-    /**
-     * Adds an attraction record in memory if it doesn't already exist
-     */
-    public boolean addRecord(AttractionRecord record) {
-        if (record != null && findRecordByID(record.getAttractionID()) == null) {
-            attractionList.add(record);
-            return true;
+        try (Connection conn = DatabaseManager.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(query)) {
+
+            while (rs.next()) {
+                AttractionRecord record = new AttractionRecord(
+                        rs.getInt("attraction_id"),
+                        rs.getString("name"),
+                        rs.getString("park_location"),
+                        rs.getDouble("min_height"),
+                        rs.getInt("daily_capacity"),
+                        rs.getInt("is_active") == 1
+                );
+                list.add(record);
+            }
+        } catch (SQLException e) {
+            System.err.println("Database Error loading records: " + e.getMessage());
         }
-        return false;
+        return list;
     }
 
     /**
-     * searches for record by unique ID
+     * set database path and tests the connection.
+     */
+    public int loadDataFromFile(String dbFilePath) {
+        DatabaseManager.setDbPath(dbFilePath);
+        List<AttractionRecord> records = getAttractionList();
+        return records.size();
+    }
+
+    /**
+     * Finds an attraction record by its unique ID
      */
     public AttractionRecord findRecordByID(int id) {
-        for (AttractionRecord record : attractionList) {
-            if (record.getAttractionID() == id) {
-                return record;
+        String query = "SELECT attraction_id, name, park_location, min_height, daily_capacity, is_active FROM attractions WHERE attraction_id = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+
+            pstmt.setInt(1, id);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return new AttractionRecord(
+                            rs.getInt("attraction_id"),
+                            rs.getString("name"),
+                            rs.getString("park_location"),
+                            rs.getDouble("min_height"),
+                            rs.getInt("daily_capacity"),
+                            rs.getInt("is_active") == 1
+                    );
+                }
             }
+        } catch (SQLException e) {
+            System.err.println("Database Error finding record: " + e.getMessage());
         }
         return null;
     }
 
     /**
-     * Removes a record by ID
+     * Inserts a new attraction record
+     */
+    public boolean addRecord(AttractionRecord record) {
+        if (record == null || findRecordByID(record.getAttractionID()) != null) {
+            return false;
+        }
+
+        String sql = "INSERT INTO attractions (attraction_id, name, park_location, min_height, daily_capacity, is_active) VALUES (?, ?, ?, ?, ?, ?)";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, record.getAttractionID());
+            pstmt.setString(2, record.getName());
+            pstmt.setString(3, record.getParkLocation());
+            pstmt.setDouble(4, record.getMinHeightRequirement());
+            pstmt.setInt(5, record.getDailyCapacity());
+            pstmt.setInt(6, record.getIsActive() ? 1 : 0);
+
+            pstmt.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.err.println("Database Error adding record: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Removes an attraction record by ID
      */
     public boolean removeRecord(int id) {
-        AttractionRecord record = findRecordByID(id);
-        if (record != null) {
-            attractionList.remove(record);
-            return true;
+        if (findRecordByID(id) == null) {
+            return false;
         }
-        return false;
+
+        String sql = "DELETE FROM attractions WHERE attraction_id = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setInt(1, id);
+            pstmt.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.err.println("Database Error removing record: " + e.getMessage());
+            return false;
+        }
     }
 
     /**
-     * updates an attractions daily capacity
+     * Updates an existing attraction record
      */
-    public boolean updateRecordCapacity(int id, int newCapacity) {
-        AttractionRecord record = findRecordByID(id);
-        if (record != null && newCapacity >= 0) {
-            record.setDailyCapacity(newCapacity);
-            return true;
+    public boolean updateRecord(AttractionRecord record) {
+        if (record == null || findRecordByID(record.getAttractionID()) == null) {
+            return false;
         }
-        return false;
+
+        String sql = "UPDATE attractions SET name = ?, park_location = ?, min_height = ?, daily_capacity = ?, is_active = ? WHERE attraction_id = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+
+            pstmt.setString(1, record.getName());
+            pstmt.setString(2, record.getParkLocation());
+            pstmt.setDouble(3, record.getMinHeightRequirement());
+            pstmt.setInt(4, record.getDailyCapacity());
+            pstmt.setInt(5, record.getIsActive() ? 1 : 0);
+            pstmt.setInt(6, record.getAttractionID());
+
+            pstmt.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.err.println("Database Error updating record: " + e.getMessage());
+            return false;
+        }
     }
 
     /**
-     * loads records from a text file path.
+     * Calculates the total projected daily guest throughput for a specific park location zone.
      */
-    public int loadDataFromFile(String filePath) {
-        int loadedCount = 0;
-        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
-                if (parts.length == 6) {
-                    try {
-                        int id = Integer.parseInt(parts[0].trim());
-                        String name = parts[1].trim();
-                        String location = parts[2].trim();
-                        double height = Double.parseDouble(parts[3].trim());
-                        int capacity = Integer.parseInt(parts[4].trim());
-                        boolean active = Boolean.parseBoolean(parts[5].trim());
+    public int calculateProjectedThroughput(String parkLocation) {
+        int totalThroughput = 0;
+        String query = "SELECT SUM(daily_capacity) AS total FROM attractions WHERE park_location = ?";
 
-                        AttractionRecord newRecord = new AttractionRecord(id, name, location, height, capacity, active);
-                        if (addRecord(newRecord)) {
-                            loadedCount++;
-                        }
-                    } catch (NumberFormatException e) {
-                        // Skip malformed rows
-                    }
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement pstmt = conn.prepareStatement(query)) {
+
+            pstmt.setString(1, parkLocation);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    totalThroughput = rs.getInt("total");
                 }
             }
-        } catch (IOException e) {
-            System.out.println("Error reading file: " + e.getMessage());
+        } catch (SQLException e) {
+            System.err.println("Database Error calculating throughput: " + e.getMessage());
         }
-        return loadedCount;
-    }
-
-    /**
-     * Custom Action: Calculates projected guest throughput for a specific park zone
-     * by summing active daily capacities and multiplying by an 85% operating efficiency factor
-     */
-    public double calculateProjectedThroughput(String parkLocation) {
-        double totalCapacity = 0.0;
-        for (AttractionRecord record : attractionList) {
-            if (record.getIsActive() && record.getParkLocation().equalsIgnoreCase(parkLocation.trim())) {
-                totalCapacity += record.getDailyCapacity();
-            }
-        }
-        return totalCapacity * 0.85;
+        return totalThroughput;
     }
 }

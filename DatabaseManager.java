@@ -1,0 +1,35 @@
+package com.dcams.logic;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+/**
+ * DatabaseManager handles SQLite database connections
+ */
+public class DatabaseManager {
+    // Default connection string
+    private static String dbUrl = "jdbc:sqlite:dcams.db";
+
+    /**
+     * Sets the database file path based on user input or file selection.
+     */
+    public static void setDbPath(String filePath) {
+        if (filePath != null && !filePath.trim().isEmpty()) {
+            dbUrl = "jdbc:sqlite:" + filePath.trim();
+        }
+    }
+
+    /**
+     * Establishes and returns a connection to the SQLite database.
+     */
+    public static Connection getConnection() throws SQLException {
+        try {
+            // Load SQLite JDBC driver
+            Class.forName("org.sqlite.JDBC");
+        } catch (ClassNotFoundException e){
+
+        }
+        return DriverManager.getConnection(dbUrl);
+    }
+}

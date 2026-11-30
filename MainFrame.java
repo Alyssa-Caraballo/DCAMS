@@ -6,11 +6,13 @@ import com.dcams.model.AttractionRecord;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.io.File;
 import java.util.List;
 
 /**
- * MainFrame serves as GUI for the DCAMS project.
- * This will feature data tables, file loading controls, form inputs, and input validation.
+ * MainFrame serves as GUI for the DCAMS.
+ * This will feature data tables, form inputs, input validation,
+ * and an interactive JFileChooser to browse and load attraction text files from any system path.
  */
 public class MainFrame extends JFrame {
     private AttractionManager manager;
@@ -23,22 +25,24 @@ public class MainFrame extends JFrame {
     private JCheckBox chkActive;
 
     public MainFrame() {
+        // Initialize backend logic manager
         manager = new AttractionManager();
 
+
         setTitle("DCAMS - Disney Character/Attraction Management System");
-        setSize(1000, 780);
+        setSize(1000, 810);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
+        setLocationRelativeTo(null); // Center window on screen
 
         // Main Setup
         setLayout(new BorderLayout(10, 10));
 
         // Header
         JPanel headerPanel = new JPanel();
-        headerPanel.setBackground(new Color(184, 215, 238));
+        headerPanel.setBackground(new Color(184, 215, 238)); // Pastel Blue
         headerPanel.setBorder(BorderFactory.createEmptyBorder(12, 10, 12, 10));
         JLabel lblTitle = new JLabel("DCAMS - Disney Character/Attraction Management System");
-        lblTitle.setForeground(new Color(40, 60, 80));
+        lblTitle.setForeground(new Color(40, 60, 80)); // Darker slate for high contrast and readability
         lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 18));
         headerPanel.add(lblTitle);
         add(headerPanel, BorderLayout.NORTH);
@@ -46,18 +50,21 @@ public class MainFrame extends JFrame {
         // Center Section (Table + File Loading)
         JPanel centerPanel = new JPanel(new BorderLayout(5, 5));
 
+
         JPanel topControlPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 5));
-        topControlPanel.setBorder(BorderFactory.createTitledBorder("Step 1: View Data"));
-        JButton btnLoadFile = new JButton("Load attractions.txt");
-        JButton btnRefresh = new JButton("Refresh Table");
+        topControlPanel.setBorder(BorderFactory.createTitledBorder("Step 1: Select Data Source or Refresh View"));
+        JButton btnLoadFile = new JButton("📁 Browse & Load File");
+        JButton btnRefresh = new JButton("🔄 Refresh Table");
         topControlPanel.add(btnLoadFile);
         topControlPanel.add(btnRefresh);
 
         centerPanel.add(topControlPanel, BorderLayout.NORTH);
 
+        // Configure JTable and TableModel for live record viewing
         String[] columnNames = {"ID", "Name", "Location", "Min Height (in)", "Daily Capacity", "Active"};
         tableModel = new DefaultTableModel(columnNames, 0);
         table = new JTable(tableModel);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         centerPanel.add(new JScrollPane(table), BorderLayout.CENTER);
 
         add(centerPanel, BorderLayout.CENTER);
@@ -69,17 +76,17 @@ public class MainFrame extends JFrame {
 
         // Instructions
         JPanel instructionPanel = new JPanel();
-        instructionPanel.setLayout(new GridLayout(3, 1, 2, 2));
+        instructionPanel.setLayout(new GridLayout(4, 1, 2, 2));
         instructionPanel.setBorder(BorderFactory.createTitledBorder("📌 Action Instructions"));
-        instructionPanel.add(new JLabel(" • ADD RECORD: Enter ALL information fields below."));
-        instructionPanel.add(new JLabel(" • UPDATE RECORD: Enter Attraction ID + ONLY the specific fields."));
-        instructionPanel.add(new JLabel(" • REMOVE RECORD: Enter ONLY the Attraction ID + click Remove."));
-        instructionPanel.add(new JLabel(" • GUEST CALCULATION: Select to Calculate Daily Guest Capacity."));
+        instructionPanel.add(new JLabel(" • BROWSE & LOAD: Click 'Browse & Load File...' to select your attractions db file."));
+        instructionPanel.add(new JLabel(" • UPDATE / REMOVE RECORD: Click any row in the table, then click Update or Remove."));
+        instructionPanel.add(new JLabel(" • ADD RECORD: Enter ALL information fields and click Add."));
+        instructionPanel.add(new JLabel(" • GUEST CALCULATION: Select to calculate daily guest capacity across all attractions."));
         bottomPanel.add(instructionPanel);
 
         // Inputs
         JPanel formPanel = new JPanel(new GridLayout(3, 4, 8, 8));
-        formPanel.setBorder(BorderFactory.createTitledBorder("Step 2: Enter Attraction Details"));
+        formPanel.setBorder(BorderFactory.createTitledBorder("Step 2: Enter/Select Attraction Details"));
 
         formPanel.add(new JLabel("Attraction ID:"));
         txtID = new JTextField();
@@ -114,33 +121,34 @@ public class MainFrame extends JFrame {
 
         bottomPanel.add(formPanel);
 
-       // Action Buttons
+        // Action Buttons
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 10));
         buttonPanel.setBorder(BorderFactory.createTitledBorder("Step 3: Select an Action"));
 
         JButton btnAdd = new JButton("➕ Add New Record");
-        JButton btnUpdate = new JButton("✏️ Update Existing ID");
-        JButton btnRemove = new JButton("❌ Remove by ID");
+        JButton btnUpdate = new JButton("✏️ Update Selected Record");
+        JButton btnRemove = new JButton("❌ Remove Selected Record");
         JButton btnCustom = new JButton("📊 Daily Guest Calculation");
         JButton btnExit = new JButton("🚪 Exit Program");
 
-        btnAdd.setBackground(new Color(187, 233, 208));
+
+        btnAdd.setBackground(new Color(187, 233, 208));       // Pastel Mint Green
         btnAdd.setForeground(new Color(30, 70, 50));
         btnAdd.setOpaque(true);
 
-        btnUpdate.setBackground(new Color(253, 237, 201));
+        btnUpdate.setBackground(new Color(253, 237, 201));    // Pastel Peach
         btnUpdate.setForeground(new Color(80, 60, 20));
         btnUpdate.setOpaque(true);
 
-        btnRemove.setBackground(new Color(249, 202, 202));
+        btnRemove.setBackground(new Color(249, 202, 202));    // Pastel Coral
         btnRemove.setForeground(new Color(90, 30, 30));
         btnRemove.setOpaque(true);
 
-        btnCustom.setBackground(new Color(216, 196, 238));
+        btnCustom.setBackground(new Color(216, 196, 238));    // Pastel Lavender
         btnCustom.setForeground(new Color(50, 30, 70));
         btnCustom.setOpaque(true);
 
-        btnExit.setBackground(new Color(225, 225, 225));
+        btnExit.setBackground(new Color(225, 225, 225));       // Soft Gray
         btnExit.setForeground(new Color(50, 50, 50));
         btnExit.setOpaque(true);
 
@@ -153,25 +161,58 @@ public class MainFrame extends JFrame {
         bottomPanel.add(buttonPanel);
         add(bottomPanel, BorderLayout.SOUTH);
 
-        // Listeners & Validation
+        // Listeners and JFileChooser Implementation
 
+        // pop up browser window
         btnLoadFile.addActionListener(e -> {
-            int totalRecords = manager.getAttractionList().size();
-            refreshTable();
-            JOptionPane.showMessageDialog(this, totalRecords + " total attraction records currently loaded in the system!", "Status", JOptionPane.INFORMATION_MESSAGE);
+            JFileChooser fileChooser = new JFileChooser();
+            fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
+
+            // Give the window a title and user instructions
+            fileChooser.setDialogTitle("Select dcams.db to load attractions");
+
+
+            javax.swing.filechooser.FileNameExtensionFilter dbFilter =
+                    new javax.swing.filechooser.FileNameExtensionFilter("dcams.db", "db");
+            fileChooser.setFileFilter(dbFilter);
+            fileChooser.setAcceptAllFileFilterUsed(false); // Hide certain files so user doesn't select the text file
+
+            int result = fileChooser.showOpenDialog(this);
+            if (result == JFileChooser.APPROVE_OPTION) {
+                File selectedFile = fileChooser.getSelectedFile();
+                int loadedCount = manager.loadDataFromFile(selectedFile.getAbsolutePath());
+                refreshTable();
+                JOptionPane.showMessageDialog(this,
+                        "Successfully connected to database:\n" + selectedFile.getName() +
+                                "\nTotal active records loaded: " + loadedCount,
+                        "Database Connected", JOptionPane.INFORMATION_MESSAGE);
+            }
         });
 
+        // Table Refresh
         btnRefresh.addActionListener(e -> refreshTable());
+
+        // Table Row Selection Listener
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && table.getSelectedRow() != -1) {
+                int selectedRow = table.getSelectedRow();
+                txtID.setText(tableModel.getValueAt(selectedRow, 0).toString());
+                txtName.setText(tableModel.getValueAt(selectedRow, 1).toString());
+                cmbLocation.setSelectedItem(tableModel.getValueAt(selectedRow, 2).toString());
+                txtHeight.setText(tableModel.getValueAt(selectedRow, 3).toString());
+                txtCapacity.setText(tableModel.getValueAt(selectedRow, 4).toString());
+                chkActive.setSelected(Boolean.parseBoolean(tableModel.getValueAt(selectedRow, 5).toString()));
+            }
+        });
 
         // Add Record Action with Validation
         btnAdd.addActionListener(e -> {
             try {
-                // makes sure required fields aren't blank
                 if (txtID.getText().trim().isEmpty() || txtName.getText().trim().isEmpty() ||
                         txtHeight.getText().trim().isEmpty() || txtCapacity.getText().trim().isEmpty()) {
                     throw new IllegalArgumentException("To Add a record, ALL fields must be filled out!");
                 }
-                // makes sure valid park zone is selected
+
                 String location = (String) cmbLocation.getSelectedItem();
                 if (location == null || location.startsWith("--")) {
                     throw new IllegalArgumentException("Please select a valid park location zone from the dropdown menu.");
@@ -183,7 +224,6 @@ public class MainFrame extends JFrame {
                 int capacity = Integer.parseInt(txtCapacity.getText().trim());
                 boolean active = chkActive.isSelected();
 
-                // Add Record
                 AttractionRecord newRecord = new AttractionRecord(id, name, location, height, capacity, active);
                 boolean added = manager.addRecord(newRecord);
 
@@ -205,7 +245,7 @@ public class MainFrame extends JFrame {
         btnRemove.addActionListener(e -> {
             try {
                 if (txtID.getText().trim().isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "To remove a record, please enter the Attraction ID in the ID field above.", "Input Required", JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "Please select a record from the table above or enter its ID to remove.", "Input Required", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
                 int id = Integer.parseInt(txtID.getText().trim());
@@ -216,7 +256,7 @@ public class MainFrame extends JFrame {
                     JOptionPane.showMessageDialog(this, "Attraction ID " + id + " removed successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
                     clearFields();
                 } else {
-                    JOptionPane.showMessageDialog(this, "Attraction ID " + id + " not found in system.", "Not Found", JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "Attraction ID " + id + " not found in system.", "Not Found", JOptionPane.ERROR_MESSAGE);
                 }
             } catch (NumberFormatException ex) {
                 JOptionPane.showMessageDialog(this, "Error! ID must be a valid number.", "Invalid Input", JOptionPane.ERROR_MESSAGE);
@@ -227,7 +267,7 @@ public class MainFrame extends JFrame {
         btnUpdate.addActionListener(e -> {
             try {
                 if (txtID.getText().trim().isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "Please enter the Attraction ID of the record you want to update.", "Input Required", JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.showMessageDialog(this, "Please select a record from the table to update it.", "Input Required", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
                 int id = Integer.parseInt(txtID.getText().trim());
@@ -238,7 +278,6 @@ public class MainFrame extends JFrame {
                     return;
                 }
 
-                // Only update fields the user entered
                 if (!txtName.getText().trim().isEmpty()) {
                     existing.setName(txtName.getText().trim());
                 }
@@ -258,14 +297,19 @@ public class MainFrame extends JFrame {
 
                 existing.setIsActive(chkActive.isSelected());
 
+                manager.updateRecord(existing);
+
+                // Refresh table view to reflect changes
                 refreshTable();
-                JOptionPane.showMessageDialog(this, "Attraction ID " + id + " updated successfully (only entered fields were changed)!", "Success", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Attraction ID " + id + " updated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
                 clearFields();
+
             } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Error! Numeric fields must contain valid numbers.", "Invalid Input", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Error! fields must contain valid numbers.", "Invalid Input", JOptionPane.ERROR_MESSAGE);
             }
         });
-        // Custom Action: Daily Guest Capacity Throughout the Parks
+
+        // Custom Calculation
         btnCustom.addActionListener(e -> {
             List<AttractionRecord> records = manager.getAttractionList();
             int calculatedSum = 0;
@@ -273,7 +317,7 @@ public class MainFrame extends JFrame {
                 calculatedSum += r.getDailyCapacity();
             }
             JOptionPane.showMessageDialog(this,
-                    " Daily Guest Calculation - Total Combined Daily Capacity Across All Park Attractions:\n" + calculatedSum + " guests/day.",
+                    "Daily Guest Calculation - Total Combined Daily Capacity Across All Park Attractions:\n" + calculatedSum + " guests/day.",
                     "Daily Guest Calculation Results", JOptionPane.INFORMATION_MESSAGE);
         });
 
@@ -285,14 +329,8 @@ public class MainFrame extends JFrame {
             }
         });
 
-        // first point of application startup to load data and create the table view
-        manager.loadDataFromFile("attractions.txt");
-        refreshTable();
     }
 
-    /**
-     * To clear and reload all records from the collection into the JTable.
-     */
     private void refreshTable() {
         tableModel.setRowCount(0);
         List<AttractionRecord> records = manager.getAttractionList();
@@ -309,9 +347,6 @@ public class MainFrame extends JFrame {
         }
     }
 
-    /**
-     * To reset all form input fields back to their blank states.
-     */
     private void clearFields() {
         txtID.setText("");
         txtName.setText("");
@@ -319,5 +354,8 @@ public class MainFrame extends JFrame {
         txtHeight.setText("");
         txtCapacity.setText("");
         chkActive.setSelected(false);
+        if (table.getSelectionModel() != null) {
+            table.clearSelection();
+        }
     }
 }

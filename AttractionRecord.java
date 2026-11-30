@@ -12,7 +12,7 @@ public class AttractionRecord {
     private boolean isActive;
 
     /**
-     Constructs new AttractionRecord
+     * Constructs new AttractionRecord
      */
 
     public AttractionRecord(int attractionID, String name, String parkLocation, double minHeightRequirement, int dailyCapacity, boolean isActive) {
@@ -47,7 +47,7 @@ public class AttractionRecord {
     }
 
     /**
-     *set attraction name with null/empty checks
+     * set attraction name
      */
     public boolean setName(String name) {
         if (name != null && !name.trim().isEmpty()) {
