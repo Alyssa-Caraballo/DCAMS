@@ -6,9 +6,9 @@ DCAMS is a Java-based desktop application built for Walt Disney World operations
 ## Disney Character/Attraction Management System (DCAMS) — Setup & Run Guide
 
 ## 1. Front-End & Back-End Overview
-•	Front-End: Java Swing ('javax.swing') desktop GUI ('MainApplication.java' and 'MainFrame.java')
-•	Back-End: SQLite database ('dcams.db') with export script ('dcams_export.sql') and JDBC logic ('DatabaseManager.java', 'AttractionManager.java')
-•	Runtime & IDE: Java 17 (JDK 17), IntelliJ IDEA, and the SQLite JDBC driver ('sqlite-jdbc')
+* **Front-End:** Java Swing ('javax.swing') desktop GUI ('MainApplication.java' and 'MainFrame.java')
+*	**Back-End:** SQLite database ('dcams.db') with export script ('dcams_export.sql') and JDBC logic ('DatabaseManager.java', 'AttractionManager.java')
+*	**Runtime & IDE:** Java 17 (JDK 17), IntelliJ IDEA, and the SQLite JDBC driver ('sqlite-jdbc')
 
 ## 2. Setup
 •	Install JDK 17 and IntelliJ IDEA.
