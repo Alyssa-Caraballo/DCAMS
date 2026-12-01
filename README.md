@@ -11,24 +11,24 @@ DCAMS is a Java-based desktop application built for Walt Disney World operations
 *	**Runtime & IDE:** Java 17 (JDK 17), IntelliJ IDEA, and the SQLite JDBC driver ('sqlite-jdbc')
 
 ## 2. Setup
-*	Install JDK 17 and IntelliJ IDEA.
-*	Open the project in IntelliJ IDEA: Click File > Open and select the 'DCAMS' project folder.
-*	Ensure the SQLite JDBC driver is attached to the project:
-*	Go to: File > Project Structure > Libraries.
+*	Install **JDK 17** and **IntelliJ IDEA**.
+*	Open the project in IntelliJ IDEA: Click **File > Open** and select the 'DCAMS' project folder.
+*	Ensure the **SQLite JDBC driver** is attached to the project:
+*	Go to: **File > Project Structure > Libraries**.
 *	Confirm 'sqlite-jdbc' is listed
-*	Verify the Project SDK under File > Project Structure > Project is set to Java 17.
+*	Verify the **Project SDK** under **File > Project Structure > Project** is set to **Java 17.**
 
 ## 3. Preparing Back-End Database ('dcams.db')
-•	Recreate from SQL script: Open DB Browser for SQLite, import/execute 'dcams_export.sql', and save changes to generate 'dcams.db' in the project directory.
+*	Recreate from SQL script: Open **DB Browser for SQLite**, import/execute 'dcams_export.sql', and save changes to generate 'dcams.db' in the project directory.
 
 ## 4. Running the Application & Connecting to the Back-End
-•	In IntelliJ IDEA, open 'src/com/dcams/main/MainApplication.java' and run 'main()'.
-•	The Swing GUI window opens with an empty table by design
-•	 Click Browse & Load File... in the GUI to open the 'JFileChooser' dialog.
-•	 Select 'dcams.db' and click Open to connect 'DatabaseManager' and 'AttractionManager' to the SQLite database and load the attraction records into the table.
-•	Test operations in the GUI:
-o	Add: Enter attraction fields and click Add New Record (invalid/empty inputs trigger validation messages).
-o	Update: Select a row, edit values or toggle Is Active, and click Update Selected Record to add changes to SQLite and refresh the table.
-o	Delete: Select a row and click Remove Selected Record to delete it from the database and refresh the table.
-o	Custom Calculation: Run the projected guest throughput calculation for Disney World Parks from the database.
+*	In IntelliJ IDEA, open 'src/com/dcams/main/MainApplication.java' and run 'main()'.
+*	The Swing GUI window opens with an empty table by design
+*	 Click **Browse & Load File...** in the GUI to open the 'JFileChooser' dialog.
+*	 Select 'dcams.db' and click **Open** to connect 'DatabaseManager' and 'AttractionManager' to the SQLite database and load the attraction records into the table.
+*	Test operations in the GUI:
+    *	**Add:** Enter attraction fields and click Add New Record (invalid/empty inputs trigger validation messages).
+    * **Update:** Select a row, edit values or toggle Is Active, and click Update Selected Record to add changes to SQLite and refresh the table.
+    *	**Delete:** Select a row and click Remove Selected Record to delete it from the database and refresh the table.
+    *	**Custom Calculation:** Run the projected guest throughput calculation for Disney World Parks from the database.
 
