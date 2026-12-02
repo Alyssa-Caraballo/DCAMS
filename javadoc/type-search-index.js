@@ -1,0 +1,1 @@
+typeSearchIndex = [{"l":"All Classes and Interfaces","u":"allclasses-index.html"},{"p":"com.dcams.logic","l":"AttractionManager"},{"p":"com.dcams.logic","l":"AttractionManagerTest"},{"p":"com.dcams.model","l":"AttractionRecord"},{"p":"com.dcams.logic","l":"DatabaseManager"},{"p":"com.dcams.main","l":"MainApplication"},{"p":"com.dcams.gui","l":"MainFrame"}];updateSearchResults();
