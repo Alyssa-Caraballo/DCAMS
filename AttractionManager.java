@@ -8,10 +8,16 @@ import java.util.List;
 /**
  * AttractionManager handles all backend database operations for the DCAMS,
  * executing SQL queries directly against the SQLite database tables.
+ * Handles persistence, queries, CRUD operations, and daily capacity for {@link AttractionRecord} in DCAMS
+ * <p>
+ * Relies on {@link DatabaseManager} for database connection and supplies data
+ * to {@code MainFrame}
  */
 public class AttractionManager {
 
-    // Valid park location zones
+    /**
+     * Walt Disney World Park location zones in the application
+     */
     public static final String[] VALID_ZONES = {
             "Magic Kingdom - Tomorrowland",
             "Magic Kingdom - Fantasyland",
@@ -29,7 +35,9 @@ public class AttractionManager {
     };
 
     /**
-     * Connects to the database and retrieves all attraction records.
+     * Connects to the database and retrieves all attraction records stored in {@code attractions} table.
+     *
+     * @return list of {@link AttractionRecord} objects from the database
      */
     public List<AttractionRecord> getAttractionList() {
         List<AttractionRecord> list = new ArrayList<>();
@@ -58,6 +66,9 @@ public class AttractionManager {
 
     /**
      * set database path and tests the connection.
+     *
+     * @param dbFilePath path to SQLite database file
+     * @return number of attractions records received from database
      */
     public int loadDataFromFile(String dbFilePath) {
         DatabaseManager.setDbPath(dbFilePath);
@@ -67,6 +78,9 @@ public class AttractionManager {
 
     /**
      * Finds an attraction record by its unique ID
+     *
+     * @param id attraction ID to search in the system
+     * @return matching {@link AttractionRecord}, or {@code null} if not found or error occurs
      */
     public AttractionRecord findRecordByID(int id) {
         String query = "SELECT attraction_id, name, park_location, min_height, daily_capacity, is_active FROM attractions WHERE attraction_id = ?";
@@ -95,6 +109,9 @@ public class AttractionManager {
 
     /**
      * Inserts a new attraction record
+     *
+     * @param record insert new attraction into record
+     * @return {@code true} if record was inserted, or {@code false} if error occurs whether null or duplicate
      */
     public boolean addRecord(AttractionRecord record) {
         if (record == null || findRecordByID(record.getAttractionID()) != null) {
@@ -123,6 +140,9 @@ public class AttractionManager {
 
     /**
      * Removes an attraction record by ID
+     *
+     * @param id attraction record ID to remove
+     * @return {@code true} if record exists and is delete, if not {@code false}
      */
     public boolean removeRecord(int id) {
         if (findRecordByID(id) == null) {
@@ -145,6 +165,9 @@ public class AttractionManager {
 
     /**
      * Updates an existing attraction record
+     *
+     * @param record updated {@link AttractionRecord} including ID and new value
+     * @return {@code true} if record existed and was updated, if not {@code false}
      */
     public boolean updateRecord(AttractionRecord record) {
         if (record == null || findRecordByID(record.getAttractionID()) == null) {
@@ -173,6 +196,9 @@ public class AttractionManager {
 
     /**
      * Calculates the total projected daily guest throughput for a specific park location zone.
+     *
+     * @param parkLocation park location zone to calculate guest capacity
+     * @return sum of {@code daily_capacity} for given location, or {@code 0} if error
      */
     public int calculateProjectedThroughput(String parkLocation) {
         int totalThroughput = 0;

@@ -36,7 +36,7 @@ public class AttractionManagerTest {
     public void testAddRecordPositive() {
         AttractionRecord record = new AttractionRecord(999, "Test Coaster", "Magic Kingdom - Tomorrowland", 40.0, 10000, true);
         boolean added = manager.addRecord(record);
-        assertTrue(added, "Adding a new unique record should return true.");
+        assertTrue(added, "Adding a unique record should return true.");
         assertNotNull(manager.findRecordByID(999), "Record should exist in manager list.");
     }
 

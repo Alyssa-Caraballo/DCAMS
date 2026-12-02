@@ -12,7 +12,8 @@ import java.util.List;
 /**
  * MainFrame serves as GUI for the DCAMS.
  * This will feature data tables, form inputs, input validation,
- * and an interactive JFileChooser to browse and load attraction text files from any system path.
+ * capacity calculations and an interactive JFileChooser
+ * to browse and load attraction text files from any system path through {@link AttractionManager}
  */
 public class MainFrame extends JFrame {
     private AttractionManager manager;
@@ -331,6 +332,9 @@ public class MainFrame extends JFrame {
 
     }
 
+    /**
+     * Refreshed table view with latest records from {@link AttractionManager}
+     */
     private void refreshTable() {
         tableModel.setRowCount(0);
         List<AttractionRecord> records = manager.getAttractionList();
@@ -347,6 +351,9 @@ public class MainFrame extends JFrame {
         }
     }
 
+    /**
+     * Resets form fields and clears current table row selected
+     */
     private void clearFields() {
         txtID.setText("");
         txtName.setText("");

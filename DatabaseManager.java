@@ -5,14 +5,18 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 /**
- * DatabaseManager handles SQLite database connections
+ * DatabaseManager handles SQLite database connections for DCAMS
+ * <p>
+ * Works with {@code AttractionManager}
+ * to supply active SQLite connections against the database
  */
 public class DatabaseManager {
-    // Default connection string
     private static String dbUrl = "jdbc:sqlite:dcams.db";
 
     /**
      * Sets the database file path based on user input or file selection.
+     *
+     * @param filePath path to SQLite {@code .db} file
      */
     public static void setDbPath(String filePath) {
         if (filePath != null && !filePath.trim().isEmpty()) {
@@ -22,6 +26,9 @@ public class DatabaseManager {
 
     /**
      * Establishes and returns a connection to the SQLite database.
+     *
+     * @return active SQLite {@link Connection}
+     * @throws SQLException if JDBC driver can't load or a database error occurs
      */
     public static Connection getConnection() throws SQLException {
         try {
