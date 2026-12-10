@@ -167,26 +167,43 @@ public class MainFrame extends JFrame {
         // pop up browser window
         btnLoadFile.addActionListener(e -> {
             JFileChooser fileChooser = new JFileChooser();
-            fileChooser.setCurrentDirectory(new File(System.getProperty("user.dir")));
+
+            // Open directly in the DCAMS folder where dcams.db is located instead of DCAMS_jar
+            File dcamsFolder = new File(System.getProperty("user.home"), "OneDrive\\Documents\\DCAMS");
+            File fallbackFolder = new File(System.getProperty("user.home"), "Downloads");
+
+            if (dcamsFolder.exists() && dcamsFolder.isDirectory()) {
+                fileChooser.setCurrentDirectory(dcamsFolder);
+            } else if (fallbackFolder.exists() && fallbackFolder.isDirectory()) {
+                fileChooser.setCurrentDirectory(fallbackFolder);
+            } else {
+                fileChooser.setCurrentDirectory(fileChooser.getFileSystemView().getHomeDirectory());
+            }
 
             // Give the window a title and user instructions
             fileChooser.setDialogTitle("Select dcams.db to load attractions");
 
-
             javax.swing.filechooser.FileNameExtensionFilter dbFilter =
-                    new javax.swing.filechooser.FileNameExtensionFilter("dcams.db", "db");
+                    new javax.swing.filechooser.FileNameExtensionFilter("SQLite Database (*.db)", "db");
             fileChooser.setFileFilter(dbFilter);
-            fileChooser.setAcceptAllFileFilterUsed(false); // Hide certain files so user doesn't select the text file
+            fileChooser.setAcceptAllFileFilterUsed(false);
 
             int result = fileChooser.showOpenDialog(this);
             if (result == JFileChooser.APPROVE_OPTION) {
                 File selectedFile = fileChooser.getSelectedFile();
                 int loadedCount = manager.loadDataFromFile(selectedFile.getAbsolutePath());
                 refreshTable();
-                JOptionPane.showMessageDialog(this,
-                        "Successfully connected to database:\n" + selectedFile.getName() +
-                                "\nTotal active records loaded: " + loadedCount,
-                        "Database Connected", JOptionPane.INFORMATION_MESSAGE);
+                if (loadedCount == 0) {
+                    JOptionPane.showMessageDialog(this,
+                            "Connected to " + selectedFile.getName() +
+                                    ", but 0 records were loaded.\nVerify the 'attractions' table has rows and matching column names.",
+                            "Zero Records Loaded", JOptionPane.WARNING_MESSAGE);
+                } else {
+                    JOptionPane.showMessageDialog(this,
+                            "Successfully connected to database:\n" + selectedFile.getName() +
+                                    "\nTotal active records loaded: " + loadedCount,
+                            "Database Connected", JOptionPane.INFORMATION_MESSAGE);
+                }
             }
         });
 

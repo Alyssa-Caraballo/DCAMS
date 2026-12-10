@@ -60,6 +60,7 @@ public class AttractionManager {
             }
         } catch (SQLException e) {
             System.err.println("Database Error loading records: " + e.getMessage());
+            e.printStackTrace();
         }
         return list;
     }

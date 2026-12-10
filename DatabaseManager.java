@@ -32,10 +32,9 @@ public class DatabaseManager {
      */
     public static Connection getConnection() throws SQLException {
         try {
-            // Load SQLite JDBC driver
             Class.forName("org.sqlite.JDBC");
-        } catch (ClassNotFoundException e){
-
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("SQLite JDBC driver not found in classpath/JAR.", e);
         }
         return DriverManager.getConnection(dbUrl);
     }
